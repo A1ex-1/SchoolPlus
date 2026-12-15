@@ -1,0 +1,8 @@
+ Volume in drive C has no label.
+ Volume Serial Number is A2A1-F8D4
+
+ Directory of C:\laragon
+
+12.12.2026  17:17           147ÿ316 backup_before_multischool.dump
+               1 File(s)        147ÿ316 bytes
+               0 Dir(s)   7ÿ440ÿ003ÿ072 bytes free

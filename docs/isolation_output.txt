@@ -1,0 +1,18 @@
+--- Add school 2 with its own data ---
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+--- MUST FAIL: school 1 student with a school 2 class ---
+psql:database/sql/06_isolation_test.sql:10: ERROR:  insert or update on table "students" violates foreign key constraint "students_class_id_school_id_fkey"
+DETAIL:  Key (class_id, school_id)=(49, 1) is not present in table "classes".
+--- MUST FAIL: school 2 teacher grading a school 1 student ---
+psql:database/sql/06_isolation_test.sql:14: ERROR:  insert or update on table "grades" violates foreign key constraint "grades_teacher_id_school_id_fkey"
+DETAIL:  Key (teacher_id, school_id)=(102, 1) is not present in table "teachers".
+--- Data per school ---
+ school_id | count 
+-----------+-------
+         1 |  1202
+         2 |     1
+(2 rows)
+

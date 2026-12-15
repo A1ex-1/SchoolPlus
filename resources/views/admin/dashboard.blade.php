@@ -25,7 +25,12 @@
 </div>
 
 <div class="card">
-  <p><a href="{{ route('admin.classes') }}">Manage classes</a> ·
-     <a href="{{ route('admin.teachers.create') }}">Create teacher account</a></p>
+  <p>
+    <a href="{{ route('admin.classes') }}">Classes</a> ·
+    <a href="{{ route('admin.subjects') }}">Subjects</a> ·
+    <a href="{{ route('admin.teachers.create') }}">Create teacher</a> ·
+    <a href="{{ route('admin.students') }}">Create student</a> ·
+    <a href="{{ route('admin.timetable') }}">Timetable</a>
+  </p>
 </div>
 @endsection

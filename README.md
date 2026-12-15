@@ -1,58 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SchoolPlus
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An e-klase-style school management system built with Laravel and PostgreSQL.
+Stores grades, absences and timetables for 1200 students and 100 teachers,
+and supports multiple schools.
 
-## About Laravel
+## Tech stack
+- Laravel (PHP), PostgreSQL 17, Laragon
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Roles
+- **Student**: grades, timetable, absences (self-registration)
+- **Teacher**: own timetable, grade entry, absence marking (created by admin)
+- **Admin**: schools, classes, teacher accounts (created via `php artisan user:create-admin`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup
+1. Create the database: `CREATE DATABASE school;`
+2. Copy `.env.example` to `.env` and set `DB_CONNECTION=pgsql`, `DB_DATABASE=school`
+3. `composer install`
+4. `php artisan key:generate`
+5. `php artisan migrate`
+6. `php artisan db:seed`
+7. `php artisan serve`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Demo logins (password `password`): `admin@school.test`, `teacher@school.test`, `student@school.test`
 
-## Learning Laravel
+## Database design (v1: one school)
+Tables: roles, users, teachers, classes, students, subjects, lessons, grades, absences.
+- Foreign keys link all related data.
+- UNIQUE constraints prevent duplicate absences and timetable clashes
+  (a class or teacher cannot have two lessons at the same time).
+- CHECK constraints keep grades between 1 and 10.
+- PostgreSQL row-level locking and MVCC let many teachers enter grades at once.
+- Access rights: role table plus role middleware in Laravel.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Change #1: multi-school data model
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### What changed
+- New `schools` table; the existing school became school #1.
+- `school_id` added to classes, teachers, students, subjects, lessons, grades, absences and users.
+- Class and subject names are now unique per school, not globally.
+- Composite foreign keys `(id, school_id)` make the database reject rows that
+  link data from two different schools.
+- In the app, a global scope (`SchoolScope`) filters every query by the user's school.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### How data was preserved
+1. Backup taken first with `pg_dump` (see `docs/backup_proof.txt`).
+2. Snapshot of old tables copied to a `snap` schema.
+3. Migration used only `ALTER TABLE ... ADD COLUMN`, backfill `UPDATE`, then constraints.
+   No `DROP TABLE`. The migration ran in a single transaction.
+4. Verification (see `docs/verify_output.txt`):
+   - row counts identical before and after
+   - `EXCEPT` queries returned 0 rows (no old row missing or changed)
+   - md5 checksum of old grades equals the checksum after migration
+   - no rows without a school
+5. Isolation test (see `docs/isolation_output.txt`): inserting a row that mixes
+   two schools fails with a foreign key violation.
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Files
+- `database/sql/01_schema_v1.sql` to `06_isolation_test.sql`
+- `database/migrations/` (v1 schema and `add_multischool_support`)
+- `docs/` (evidence outputs)
