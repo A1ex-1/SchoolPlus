@@ -8,7 +8,7 @@ and supports multiple schools.
 - Laravel (PHP), PostgreSQL 17, Laragon
 
 ## Roles
-- **Student**: grades, timetable, absences (self-registration)
+- **Student**: grades, timetable, absences (account created by an admin)
 - **Teacher**: own timetable, grade entry, absence marking (created by admin)
 - **Admin**: schools, classes, teacher accounts (created via `php artisan user:create-admin`)
 

@@ -11,21 +11,48 @@ use Illuminate\Support\Facades\DB;
 
 class AdminManageController extends Controller
 {
-    public function students()
+        public function students(Request $request)
     {
         $classes = DB::table('classes')
             ->join('schools', 'schools.id', '=', 'classes.school_id')
             ->orderBy('schools.name')->orderBy('classes.name')
             ->get(['classes.id', 'classes.name', 'schools.name as school_name']);
 
-        $latest = DB::table('students')
+        $q = trim((string) $request->query('q', ''));
+
+        $list = DB::table('students')
             ->join('classes', 'classes.id', '=', 'students.class_id')
             ->join('schools', 'schools.id', '=', 'students.school_id')
-            ->orderByDesc('students.id')->limit(20)
-            ->get(['students.id', 'students.first_name', 'students.last_name',
-                   'classes.name as class_name', 'schools.name as school_name']);
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('students.first_name', 'ilike', "%$q%")
+                    ->orWhere('students.last_name', 'ilike', "%$q%");
+                });
+            })
+            ->selectRaw('students.id, students.first_name, students.last_name,
+                classes.name as class_name, schools.name as school_name,
+                (select count(*) from grades g where g.student_id = students.id) as grade_count,
+                (select count(*) from absences a where a.student_id = students.id) as absence_count')
+            ->orderBy('students.last_name')->orderBy('students.first_name')
+            ->simplePaginate(20)->withQueryString();
 
-        return view('admin.students', compact('classes', 'latest'));
+        return view('admin.students', compact('classes', 'list', 'q'));
+    }
+    public function destroyStudent(int $student)
+    {
+        $s = DB::table('students')->where('id', $student)->first();
+        abort_unless($s, 404);
+
+        DB::transaction(function () use ($s) {
+            DB::table('absences')->where('student_id', $s->id)->delete();
+            DB::table('grades')->where('student_id', $s->id)->delete();
+            DB::table('students')->where('id', $s->id)->delete();
+            if ($s->user_id) {
+                DB::table('users')->where('id', $s->user_id)->delete();
+            }
+        });
+
+        return back()->with('status', 'Student deleted.');
     }
 
     public function storeStudent(Request $request)

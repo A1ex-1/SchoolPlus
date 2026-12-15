@@ -23,12 +23,36 @@
 </div>
 
 <div class="card">
-  <h3>Latest students</h3>
+  <h3>Students</h3>
+  <form method="GET" action="{{ route('admin.students') }}">
+    <input type="text" name="q" value="{{ $q }}" placeholder="Search by first or last name">
+    <button>Search</button>
+  </form>
+  <br>
   <table>
-    <tr><th>Name</th><th>Class</th><th>School</th></tr>
-    @foreach($latest as $s)
-      <tr><td>{{ $s->first_name }} {{ $s->last_name }}</td><td>{{ $s->class_name }}</td><td>{{ $s->school_name }}</td></tr>
-    @endforeach
+    <tr><th>Name</th><th>Class</th><th>School</th><th>Grades</th><th>Absences</th><th></th></tr>
+    @forelse($list as $s)
+      <tr>
+        <td>{{ $s->first_name }} {{ $s->last_name }}</td>
+        <td>{{ $s->class_name }}</td>
+        <td>{{ $s->school_name }}</td>
+        <td>{{ $s->grade_count }}</td>
+        <td>{{ $s->absence_count }}</td>
+        <td>
+          <form method="POST" action="{{ route('admin.students.destroy', $s->id) }}"
+                onsubmit="return confirm('Delete {{ $s->first_name }} {{ $s->last_name }}? This also permanently deletes {{ $s->grade_count }} grades, {{ $s->absence_count }} absences and the login account.');">
+            @csrf @method('DELETE')
+            <button>Delete</button>
+          </form>
+        </td>
+      </tr>
+    @empty
+      <tr><td colspan="6">No students found.</td></tr>
+    @endforelse
   </table>
+  <p>
+    @if($list->previousPageUrl())<a href="{{ $list->previousPageUrl() }}">&larr; Previous</a>@endif
+    @if($list->nextPageUrl())<a href="{{ $list->nextPageUrl() }}" style="margin-left:12px">Next &rarr;</a>@endif
+  </p>
 </div>
 @endsection

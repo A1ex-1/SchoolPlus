@@ -8,7 +8,6 @@
     <input type="password" name="password" placeholder="Password" required>
     @error('email')<p class="error">{{ $message }}</p>@enderror
     <button>Log in</button>
-    <p>No account? <a href="{{ route('register') }}">Create one</a></p>
   </form>
 </div>
 @endsection
