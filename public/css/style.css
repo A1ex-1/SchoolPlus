@@ -6,7 +6,7 @@ body {
 }
 header { 
     background: #1f4e79; 
-    color: #fff; 
+    color: #fff;
     padding: 12px 24px; 
     display: flex; 
     justify-content: space-between; 
@@ -49,4 +49,10 @@ input {
 }
 .error { 
     color: #b00020; 
+}
+nav a { 
+    color: #fff; margin: 0 10px; text-decoration: none; 
+}
+nav a:hover { 
+    text-decoration: underline; 
 }

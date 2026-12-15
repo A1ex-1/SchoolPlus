@@ -32,6 +32,6 @@ class AuthController extends Controller
 
     public function home()
     {
-        return redirect('/'.auth()->user()->roleName());
+        return redirect()->route(auth()->user()->roleName().'.dashboard');
     }
 }
