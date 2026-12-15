@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="stylesheet" href="/css/style.css">
   <title>SchoolPlus</title>
-    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
