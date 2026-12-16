@@ -51,8 +51,14 @@ input {
     color: #b00020; 
 }
 nav a { 
-    color: #fff; margin: 0 10px; text-decoration: none; 
+    color: #fff; 
+    margin: 0 10px; 
+    text-decoration: none; 
 }
 nav a:hover { 
     text-decoration: underline; 
+}
+.a{
+    color: #fff;
+    text-decoration: none;
 }

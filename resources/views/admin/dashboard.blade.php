@@ -26,11 +26,11 @@
 
 <div class="card">
   <p>
-    <a href="{{ route('admin.classes') }}">Classes</a> ·
-    <a href="{{ route('admin.subjects') }}">Subjects</a> ·
-    <a href="{{ route('admin.teachers.create') }}">Create teacher</a> ·
-    <a href="{{ route('admin.students') }}">Create student</a> ·
-    <a href="{{ route('admin.timetable') }}">Timetable</a>
+    <a href="{{ route('admin.classes') }}" class="a">Classes</a> ·
+    <a href="{{ route('admin.subjects') }}" class="a">Subjects</a> ·
+    <a href="{{ route('admin.teachers.create') }}" class="a">Create teacher</a> ·
+    <a href="{{ route('admin.students') }}" class="a">Create student</a> ·
+    <a href="{{ route('admin.timetable') }}" class="a">Timetable</a>
   </p>
 </div>
 @endsection
